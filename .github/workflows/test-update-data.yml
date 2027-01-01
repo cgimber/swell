@@ -6,18 +6,19 @@
 # runners among them, so each attempt runs as its own job: a new machine,
 # usually with a new IP. If all three attempts fail, the run fails only when
 # the cache has gone stale (scripts/check-data-age.mjs).
-name: update-data
+name: TEST-update-data
 on:
-  workflow_dispatch:
-  schedule:
-    - cron: '7,37 * * * *'   # every 30 min, offset from the top of the hour
+  push:
+    branches: [claude/diag-runner-reachability]
 permissions:
   contents: write
 concurrency:
-  group: update-data
+  group: test-update-data
   cancel-in-progress: false
 jobs:
   attempt-1:
+    env:
+      NODE_OPTIONS: --import ./.github/diag-block403.mjs
     runs-on: ubuntu-latest
     outputs:
       ok: ${{ steps.update.outputs.ok }}
@@ -29,6 +30,8 @@ jobs:
   attempt-2:
     needs: attempt-1
     if: needs.attempt-1.outputs.ok != 'true'
+    env:
+      NODE_OPTIONS: --import ./.github/diag-block403.mjs
     runs-on: ubuntu-latest
     outputs:
       ok: ${{ steps.update.outputs.ok }}
