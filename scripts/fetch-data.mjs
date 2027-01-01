@@ -13,6 +13,7 @@ const outDir = new URL('../data/', import.meta.url);
 await mkdir(outDir, { recursive: true });
 
 let failures = 0;
+const statuses = [];
 for (const id of ids) {
   try {
     const rec = await fetchLatestRecord(id);
@@ -38,7 +39,15 @@ for (const id of ids) {
     }
   } catch (err) {
     failures++;
+    statuses.push(err.status ?? null);
     console.error(`${id}: ${err.message}`);
   }
 }
-if (failures === ids.length) process.exit(1);
+if (failures === ids.length) {
+  if (statuses.every((s) => s === 403)) {
+    // CDIP's load balancer refuses some cloud IPs, GitHub-hosted runners
+    // included. A fresh runner usually has an IP it lets through.
+    console.error("::warning::CDIP's server refused this machine's IP address (HTTP 403 for every station). It blocks some cloud IPs; a run on a fresh runner usually gets through.");
+  }
+  process.exit(1);
+}
