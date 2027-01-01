@@ -1,6 +1,11 @@
 # Writes data/*.json, which the page reads when DATA_SOURCE (src/config.js) is
 # "static", or in "auto" mode when the browser can't reach THREDDS (CDIP
 # blocks some regions, e.g. Japan).
+#
+# CDIP's load balancer also refuses some cloud IPs (HTTP 403), GitHub-hosted
+# runners among them, so each attempt runs as its own job: a new machine,
+# usually with a new IP. If all three attempts fail, the run fails only when
+# the cache has gone stale (scripts/check-data-age.mjs).
 name: update-data
 on:
   workflow_dispatch:
@@ -12,20 +17,34 @@ concurrency:
   group: update-data
   cancel-in-progress: false
 jobs:
-  update:
+  attempt-1:
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.update.outputs.ok }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: update
+        uses: ./.github/actions/update-data
+
+  attempt-2:
+    needs: attempt-1
+    if: needs.attempt-1.outputs.ok != 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.update.outputs.ok }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: update
+        uses: ./.github/actions/update-data
+
+  attempt-3:
+    needs: attempt-2
+    if: needs.attempt-2.outputs.ok != 'true' && needs.attempt-2.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-      - run: node scripts/fetch-data.mjs
-      - name: Commit if changed
-        run: |
-          if [ -z "$(git status --porcelain data)" ]; then echo "No changes"; exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
-          git commit -m "data: update buoy records"
-          git pull --rebase origin "${GITHUB_REF_NAME}"   # main may have moved during the run
-          git push
+      - id: update
+        uses: ./.github/actions/update-data
+      - name: Fail only if the cache is stale
+        if: steps.update.outputs.ok != 'true'
+        run: node scripts/check-data-age.mjs 3
