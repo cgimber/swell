@@ -22,7 +22,7 @@ jobs:
       ok: ${{ steps.update.outputs.ok }}
     steps:
       - uses: actions/checkout@v5
-      - run: echo "NODE_OPTIONS=--import $PWD/.github/diag-block403.mjs" >> "$GITHUB_ENV"
+      - run: printf "%s\n" "import './../.github/diag-block403.mjs';" "$(cat scripts/fetch-data.mjs)" > scripts/fetch-data.tmp && mv scripts/fetch-data.tmp scripts/fetch-data.mjs && head -2 scripts/fetch-data.mjs
       - id: update
         uses: ./.github/actions/update-data
 
@@ -34,7 +34,7 @@ jobs:
       ok: ${{ steps.update.outputs.ok }}
     steps:
       - uses: actions/checkout@v5
-      - run: echo "NODE_OPTIONS=--import $PWD/.github/diag-block403.mjs" >> "$GITHUB_ENV"
+      - run: printf "%s\n" "import './../.github/diag-block403.mjs';" "$(cat scripts/fetch-data.mjs)" > scripts/fetch-data.tmp && mv scripts/fetch-data.tmp scripts/fetch-data.mjs && head -2 scripts/fetch-data.mjs
       - id: update
         uses: ./.github/actions/update-data
 
