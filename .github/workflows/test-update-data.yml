@@ -17,26 +17,24 @@ concurrency:
   cancel-in-progress: false
 jobs:
   attempt-1:
-    env:
-      NODE_OPTIONS: --import ./.github/diag-block403.mjs
     runs-on: ubuntu-latest
     outputs:
       ok: ${{ steps.update.outputs.ok }}
     steps:
       - uses: actions/checkout@v5
+      - run: echo "NODE_OPTIONS=--import $PWD/.github/diag-block403.mjs" >> "$GITHUB_ENV"
       - id: update
         uses: ./.github/actions/update-data
 
   attempt-2:
     needs: attempt-1
     if: needs.attempt-1.outputs.ok != 'true'
-    env:
-      NODE_OPTIONS: --import ./.github/diag-block403.mjs
     runs-on: ubuntu-latest
     outputs:
       ok: ${{ steps.update.outputs.ok }}
     steps:
       - uses: actions/checkout@v5
+      - run: echo "NODE_OPTIONS=--import $PWD/.github/diag-block403.mjs" >> "$GITHUB_ENV"
       - id: update
         uses: ./.github/actions/update-data
 
