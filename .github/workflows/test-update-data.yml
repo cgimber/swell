@@ -22,7 +22,7 @@ jobs:
       ok: ${{ steps.update.outputs.ok }}
     steps:
       - uses: actions/checkout@v5
-      - run: printf "%s\n" "import './../.github/diag-block403.mjs';" "$(cat scripts/fetch-data.mjs)" > scripts/fetch-data.tmp && mv scripts/fetch-data.tmp scripts/fetch-data.mjs && head -2 scripts/fetch-data.mjs
+      - run: sed -i "1a import '../.github/diag-block403.mjs';" scripts/fetch-data.mjs && head -3 scripts/fetch-data.mjs
       - id: update
         uses: ./.github/actions/update-data
 
@@ -34,7 +34,7 @@ jobs:
       ok: ${{ steps.update.outputs.ok }}
     steps:
       - uses: actions/checkout@v5
-      - run: printf "%s\n" "import './../.github/diag-block403.mjs';" "$(cat scripts/fetch-data.mjs)" > scripts/fetch-data.tmp && mv scripts/fetch-data.tmp scripts/fetch-data.mjs && head -2 scripts/fetch-data.mjs
+      - run: sed -i "1a import '../.github/diag-block403.mjs';" scripts/fetch-data.mjs && head -3 scripts/fetch-data.mjs
       - id: update
         uses: ./.github/actions/update-data
 
